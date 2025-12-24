@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lyrics Player</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0f2027;
+    color: white;
+    font-family: Arial, sans-serif;
+  }
+  .box {
+    width: 90%;
+    max-width: 400px;
+    background: rgba(0,0,0,0.5);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+  }
+  .lyrics {
+    margin-top: 20px;
+    font-size: 18px;
+    color: #00ffcc;
+    min-height: 60px;
+  }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h2>🎵 Lyrics Player</h2>
+
+  <audio id="audio" controls>
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="lyrics" class="lyrics">Play song…</div>
+</div>
+
+<script>
+const lrc = `
+[00:32.00] Rakhlo Tum Chupake, Phir Khath Likh Ke Hi Kehna
+[00:39.00] Simti Si Likhayi Mein Hi Bharna Apna Aagam
+[00:47.00] Mujhe Rakhti Ho Chupake, Bator Lo Kahin Pe Jod Do
+[00:54.00] Lifafe Mein Sajake, Humein Aisi Kyun Saza Do
+[01:02.00]Ki Hum Padhke Jaane Galti Aur Galti Kal Se Na Ho
+[01:09.00]Humein Aisi Ek Saza Do, Ki Hum Jaane Saari Doori
+[01:16.00]Humse Jo Rooth Gayi Ho, Rehti Chup Hoke Pure Din
+[01:24.00]Tum Likh Lo Jaise Katgarhe Mein, Hum Khat Padh Lenge Shauk Se
+`;
+
+const lines = lrc.trim().split("\n").map(l => {
+  const m = l.match(/\[(\d+):(\d+\.\d+)\](.*)/);
+  return { time: +m[1]*60 + +m[2], text: m[3] };
+});
+
+const audio = document.getElementById("audio");
+const lyricsDiv = document.getElementById("lyrics");
+
+audio.addEventListener("timeupdate", () => {
+  const t = audio.currentTime;
+  for (let i = 0; i < lines.length; i++) {
+    if (t >= lines[i].time && (!lines[i+1] || t < lines[i+1].time)) {
+      lyricsDiv.textContent = lines[i].text;
+      break;
+    }
+  }
+});
+</script>
+
+</body>
+</html>
